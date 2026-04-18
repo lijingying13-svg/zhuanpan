@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <title>标准圆形星期转盘</title>
+    <style>
+        body {
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            height: 100vh; margin: 0; background-color: #f7f9fc; font-family: "微软雅黑", sans-serif;
+        }
+        .container { position: relative; width: 500px; height: 500px; }
+        
+        /* 顶部指针 */
+        .pointer {
+            position: absolute; top: -10px; left: 50%; transform: translateX(-50%);
+            width: 0; height: 0; border-left: 25px solid transparent; border-right: 25px solid transparent;
+            border-top: 50px solid #ff4757; z-index: 10; filter: drop-shadow(0 2px 2px rgba(0,0,0,0.2));
+        }
+
+        #wheel {
+            width: 500px; height: 500px;
+            transition: transform 4s cubic-bezier(0.15, 0, 0.15, 1);
+            border-radius: 50%;
+            box-shadow: 0 0 0 8px #333;
+        }
+
+        button {
+            margin-top: 40px; padding: 15px 60px; font-size: 30px; font-weight: bold;
+            background-color: #ffffff; border: 4px solid #333; border-radius: 50px;
+            cursor: pointer; box-shadow: 0 6px 0 #333; transition: all 0.1s;
+        }
+        button:active { transform: translateY(4px); box-shadow: 0 2px 0 #333; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="pointer"></div>
+    <canvas id="wheel" width="500" height="500"></canvas>
+</div>
+
+<button onclick="spin()">开始转动</button>
+
+<script>
+    const canvas = document.getElementById('wheel');
+    const ctx = canvas.getContext('2d');
+    const days = ["星期一", "星期二", "星期三", "星期四", "星期五", "星期六", "星期日"];
+    const centerX = canvas.width / 2;
+    const centerY = canvas.height / 2;
+    const radius = canvas.width / 2;
+
+    function drawWheel() {
+        const step = (Math.PI * 2) / 7;
+        
+        for (let i = 0; i < 7; i++) {
+            const startAngle = i * step - Math.PI / 2 - step / 2;
+            const endAngle = startAngle + step;
+
+            // 1. 绘制扇区颜色
+            ctx.beginPath();
+            ctx.moveTo(centerX, centerY);
+            ctx.arc(centerX, centerY, radius, startAngle, endAngle);
+            ctx.closePath();
+            
+            // 周一到周五蓝色，周六日橘色
+            ctx.fillStyle = i < 5 ? "#7ed6df" : "#ffbe76";
+            ctx.fill();
+            ctx.strokeStyle = "#333333";
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // 2. 绘制文字
+            ctx.save();
+            ctx.translate(centerX, centerY);
+            // 旋转到扇区中间
+            ctx.rotate(startAngle + step / 2 + Math.PI / 2);
+            
+            ctx.fillStyle = i < 5 ? "#333333" : "#d35400"; // 周末文字颜色深一点
+            ctx.font = "bold 32px 微软雅黑";
+            ctx.textAlign = "center";
+            // 将文字放在圆周内侧
+            ctx.fillText(days[i], 0, -radius + 60);
+            ctx.restore();
+        }
+    }
+
+    drawWheel();
+
+    let currentRotation = 0;
+    function spin() {
+        // 随机旋转圈数
+        const totalSpin = 1800 + Math.floor(Math.random() * 360);
+        currentRotation += totalSpin;
+        canvas.style.transform = `rotate(${currentRotation}deg)`;
+    }
+</script>
+
+</body>
+</html>
